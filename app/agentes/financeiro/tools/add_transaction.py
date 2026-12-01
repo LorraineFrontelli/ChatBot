@@ -6,7 +6,7 @@ from langchain.tools import tool
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 
-from app.infra.database.postgres_client import get_cursor
+from app.infra.database.unidade_de_trabalho import cursor_do_turno
 from app.agentes.financeiro.tools.utils import resolve_type_id, resolve_category_id
 
 logger = logging.getLogger(__name__)
@@ -87,7 +87,7 @@ def add_transaction(
         logger.error("add_transaction chamada sem user_id no config")
         return {"status": "error", "message": "Não foi possível identificar o usuário."}
     try:
-        with get_cursor() as cur:
+        with cursor_do_turno(config) as cur:
             resolved_type_id = resolve_type_id(cur, type_id, type_name)
             if not resolved_type_id:
                 logger.error("Type id not resolved: (%s, %s)", type_id, type_name)

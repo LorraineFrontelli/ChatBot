@@ -7,9 +7,11 @@ import logging
 import urllib.error
 import urllib.request
 
+from langchain_core.runnables import RunnableConfig
 from langsmith import traceable
 
 from app.core.config.settings import settings
+from app.infra.database.unidade_de_trabalho import finalizar_turno
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +19,10 @@ JEV_URL = "https://api.typesafe.ai/v1/systemone"
 JEV_MODELO = "jev-latest"
 LIMIAR = 0.70
 FRASE_SEGURA = "Não tenho evidência para afirmar isso."
+FRASE_ESCRITA_DESFEITA = (
+    "Não consegui confirmar essa operação, então nada foi registrado. "
+    "Pode reformular o pedido?"
+)
 SEM_EVIDENCIA = "(nenhuma tool devolveu conteúdo neste turno)"
 
 REGRAS = (
@@ -142,14 +148,22 @@ def consultar_jev(pergunta: str, resposta: str, evidencia: str) -> dict:
     }
 
 
-def juiz_node(state: dict) -> dict:
+def juiz_node(state: dict, config: RunnableConfig) -> dict:
     """Confere `resposta_bruta` contra a evidência do turno. Sem chave, erro
     ou veredito fraco, troca pela frase fixa: o fato não sai sem conferência.
     Quando troca, escreve em `resposta_bruta`, que é o que o guardrail de
-    saída lê em seguida."""
+    saída lê em seguida.
+
+    É também a fronteira que autoriza as escritas do turno: aprovada confirma
+    a transação do turno (commit); qualquer outra decisão desfaz (rollback)."""
+    turno_id = ((config or {}).get("configurable") or {}).get("turno_id")
     resposta = (state.get("resposta_bruta") or "").strip()
     if not resposta:
-        return {"agentes_chamados": ["juiz:sem_resposta"]}
+        desfeita = finalizar_turno(turno_id, aprovado=False)
+        saida = {"agentes_chamados": ["juiz:sem_resposta"]}
+        if desfeita:
+            saida["resposta_bruta"] = FRASE_ESCRITA_DESFEITA
+        return saida
 
     evidencia = state.get("evidencia") or SEM_EVIDENCIA
     try:
@@ -165,6 +179,8 @@ def juiz_node(state: dict) -> dict:
     print(f"[juiz] {rotulo}", flush=True)
 
     saida = {"agentes_chamados": [f"juiz:{decisao}"]}
-    if decisao != "aprovada":
-        saida["resposta_bruta"] = FRASE_SEGURA
+    aprovada = decisao == "aprovada"
+    houve_escrita = finalizar_turno(turno_id, aprovado=aprovada)
+    if not aprovada:
+        saida["resposta_bruta"] = FRASE_ESCRITA_DESFEITA if houve_escrita else FRASE_SEGURA
     return saida

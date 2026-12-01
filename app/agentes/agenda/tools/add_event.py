@@ -5,7 +5,7 @@ from langchain.tools import tool
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 
-from app.infra.database.postgres_client import get_cursor
+from app.infra.database.unidade_de_trabalho import cursor_do_turno
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ def add_event(
         logger.error("add_event chamada sem user_id no config")
         return {"status": "error", "message": "Não foi possível identificar o usuário."}
     try:
-        with get_cursor() as cur:
+        with cursor_do_turno(config) as cur:
             cur.execute(
                 """
                 INSERT INTO events

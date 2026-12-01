@@ -1,6 +1,7 @@
 from langgraph.graph import END, StateGraph
 
 from app.guardrail import anonimizar_entrada
+from app.infra.database.unidade_de_trabalho import finalizar_turno
 from app.memory.session.mongo_checkpointer import get_checkpointer
 from app.observability import abrir_turno, fechar_turno, status_do_estado
 from app.workflow.edges.routing_edges import decidir_pos_guardrail_entrada, decidir_pos_router
@@ -65,7 +66,7 @@ def executar_fluxo(pergunta: str, session_id: str, user_id: int) -> dict:
 
         resultado = fluxo_agentes.invoke(
             {"messages": [{"role": "human", "content": mensagem_anon}], "mapa_pii": mapa_pii},
-            config={"configurable": {"thread_id": thread_id, "user_id": user_id}},
+            config={"configurable": {"thread_id": thread_id, "user_id": user_id, "turno_id": turno_id}},
         )
         status = status_do_estado(resultado)
         rota = resultado.get("rota") or ""
@@ -75,4 +76,5 @@ def executar_fluxo(pergunta: str, session_id: str, user_id: int) -> dict:
             "pergunta_anonimizada": mensagem_anon,
         }
     finally:
+        finalizar_turno(turno_id, aprovado=False)
         fechar_turno(turno_id, session_id=session_id, rota=rota, status=status)

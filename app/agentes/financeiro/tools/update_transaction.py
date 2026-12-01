@@ -7,7 +7,7 @@ from langchain.tools import tool
 from langchain_core.runnables import RunnableConfig
 from pydantic import BaseModel, Field
 
-from app.infra.database.postgres_client import get_cursor
+from app.infra.database.unidade_de_trabalho import cursor_do_turno
 from app.agentes.financeiro.tools.utils import resolve_type_id, resolve_category_id
 
 logger = logging.getLogger(__name__)
@@ -198,7 +198,7 @@ def update_transaction(
         return {"status": "error", "message": "Nada para atualizar: forneça pelo menos um campo (amount, type, category, description, payment_method, occurred_at)."}
 
     try:
-        with get_cursor() as cur:
+        with cursor_do_turno(config) as cur:
             target_id = id
             if target_id is None:
                 target_ids = _locate_target_ids(cur, match_text, date_local, user_id)
