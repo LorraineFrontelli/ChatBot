@@ -1,0 +1,410 @@
+{
+  "collections": {
+    "conversations": {
+      "descricao": "Uma conversa e o seu dono",
+      "documentos_exemplo": {
+        "ativa": {
+          "_id": "conv_001",
+          "user_id": 1,
+          "channel": "web",
+          "status": "active",
+          "started_at": {
+            "$date": "2026-11-30T15:00:00Z"
+          },
+          "last_interaction_at": {
+            "$date": "2026-11-30T15:10:00Z"
+          }
+        },
+        "encerrada": {
+          "_id": "conv_002",
+          "user_id": 1,
+          "channel": "whatsapp",
+          "status": "closed",
+          "started_at": {
+            "$date": "2026-11-29T15:00:00Z"
+          },
+          "last_interaction_at": {
+            "$date": "2026-11-29T15:10:00Z"
+          },
+          "closed_at": {
+            "$date": "2026-11-29T15:40:00Z"
+          },
+          "closed_reason": "inactivity"
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "user_id": 1,
+            "status": 1,
+            "last_interaction_at": -1
+          }
+        }
+      ]
+    },
+    "messages": {
+      "descricao": "Mensagens das conversas",
+      "documentos_exemplo": {
+        "usuario_para_chatbot": {
+          "_id": "msg_001",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "role": "user",
+          "message_type": "user_to_chatbot",
+          "content": "Mandei 300 reais pro meu pai",
+          "timestamp": {
+            "$date": "2026-11-30T15:00:00Z"
+          },
+          "metadata": {
+            "turn_id": "turn_001",
+            "content_anonymized": true
+          }
+        },
+        "chatbot_para_usuario": {
+          "_id": "msg_002",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "role": "assistant",
+          "message_type": "chatbot_to_user",
+          "content": "Registrei o envio de R$ 300,00 para o seu pai.",
+          "timestamp": {
+            "$date": "2026-11-30T15:00:03.500Z"
+          },
+          "metadata": {
+            "turn_id": "turn_001",
+            "content_anonymized": true,
+            "specialists_used": [
+              "financeiro"
+            ],
+            "workflow_steps": [
+              "guardrail_entrada",
+              "router",
+              "financeiro",
+              "orquestrador",
+              "juiz",
+              "guardrail_saida"
+            ]
+          }
+        },
+        "lembrete": {
+          "_id": "msg_003",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "role": "assistant",
+          "message_type": "reminder",
+          "content": "Lembrete: reunião hoje às 15h.",
+          "timestamp": {
+            "$date": "2026-12-01T17:00:00Z"
+          },
+          "metadata": {
+            "content_anonymized": false
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "conversation_id": 1,
+            "timestamp": 1
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "timestamp": -1
+          }
+        },
+        {
+          "keys": {
+            "external_message_id": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "external_message_id": {
+                "$exists": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "llm_observability": {
+      "descricao": "Um documento por chamada de modelo ou ferramenta e um de resumo por turno",
+      "documentos_exemplo": {
+        "chamada_de_modelo": {
+          "turn_id": "turn_001",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "step_order": 2,
+          "step_type": "llm_call",
+          "node": "router",
+          "model": "gemini-2.5-flash",
+          "tokens_in": 412,
+          "tokens_out": 18,
+          "tokens_total": 430,
+          "cost_usd": 0.000169,
+          "latency_ms": 612.4,
+          "fallback": false,
+          "status": "ok",
+          "error": null,
+          "timestamp": {
+            "$date": "2026-11-30T15:00:00.700Z"
+          }
+        },
+        "chamada_de_ferramenta": {
+          "turn_id": "turn_001",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "step_order": 4,
+          "step_type": "tool_call",
+          "node": "financeiro",
+          "tool_name": "add_transaction",
+          "latency_ms": 35.2,
+          "status": "error",
+          "error": {
+            "type": "CheckViolation",
+            "code": "23514"
+          },
+          "timestamp": {
+            "$date": "2026-11-30T15:00:01.900Z"
+          }
+        },
+        "resumo_do_turno": {
+          "turn_id": "turn_001",
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "step_order": 0,
+          "step_type": "turn",
+          "route": "financeiro",
+          "judge_decision": "aprovada",
+          "latency_ms": 3480.0,
+          "status": "ok",
+          "error": null,
+          "timestamp": {
+            "$date": "2026-11-30T15:00:03.500Z"
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "turn_id": 1,
+            "step_order": 1
+          }
+        },
+        {
+          "keys": {
+            "conversation_id": 1,
+            "timestamp": 1
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "timestamp": -1
+          }
+        },
+        {
+          "keys": {
+            "step_type": 1,
+            "timestamp": -1
+          }
+        },
+        {
+          "keys": {
+            "timestamp": 1
+          },
+          "options": {
+            "expireAfterSeconds": 7776000
+          }
+        }
+      ]
+    },
+    "conversation_summaries": {
+      "descricao": "Resumo de um trecho de conversa",
+      "documentos_exemplo": {
+        "resumo": {
+          "conversation_id": "conv_001",
+          "user_id": 1,
+          "summary": "O usuário registrou um envio de 300 reais para o pai.",
+          "messages_from": {
+            "$date": "2026-11-30T15:00:00Z"
+          },
+          "messages_to": {
+            "$date": "2026-11-30T15:10:00Z"
+          },
+          "closed_at": {
+            "$date": "2026-11-30T15:40:00Z"
+          },
+          "closed_reason": "inactivity"
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "conversation_id": 1,
+            "closed_at": 1
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "closed_at": -1
+          }
+        }
+      ]
+    },
+    "profiles": {
+      "descricao": "Perfil financeiro do usuário; as restrições em texto ficam no Qdrant",
+      "documentos_exemplo": {
+        "perfil": {
+          "user_id": 1,
+          "renda_mensal": 3000,
+          "gasto_fixo_mensal": 1200,
+          "horizonte_meses": 24,
+          "perfil_investidor": "moderado",
+          "updated_at": {
+            "$date": "2026-11-30T21:00:00Z"
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "user_id": 1
+          },
+          "options": {
+            "unique": true
+          }
+        }
+      ]
+    },
+    "memories": {
+      "descricao": "Memória dinâmica: um documento por assunto",
+      "documentos_exemplo": {
+        "evento": {
+          "user_id": 1,
+          "type": "event",
+          "subject": "cartão novo",
+          "status": "completed",
+          "ultima_info": "O cartão chegou.",
+          "resumo": "30/11/2026: pediu um cartão novo, previsto para chegar em até 6 dias.\n04/12/2026: O cartão chegou.",
+          "message_ids": [
+            "msg_101",
+            "msg_250"
+          ],
+          "version": 2,
+          "origin": {
+            "message_id": "msg_101",
+            "operation_index": 0
+          },
+          "expected_until": {
+            "$date": "2026-12-06T23:59:59Z"
+          },
+          "created_at": {
+            "$date": "2026-11-30T21:00:00Z"
+          },
+          "updated_at": {
+            "$date": "2026-12-04T15:00:00Z"
+          }
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "user_id": 1,
+            "status": 1,
+            "updated_at": -1
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "key": 1
+          },
+          "options": {
+            "unique": true,
+            "partialFilterExpression": {
+              "key": {
+                "$exists": true
+              }
+            }
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "entities.contact_id": 1
+          }
+        },
+        {
+          "keys": {
+            "user_id": 1,
+            "origin.message_id": 1,
+            "origin.operation_index": 1
+          },
+          "options": {
+            "unique": true
+          }
+        }
+      ]
+    },
+    "checkpoints": {
+      "descricao": "Estado da conversa no LangGraph; gerenciada pela biblioteca",
+      "documentos_exemplo": {
+        "exemplo": {
+          "thread_id": "user_1_conv_001",
+          "checkpoint_ns": "",
+          "checkpoint_id": "id-do-checkpoint",
+          "parent_checkpoint_id": "id-do-checkpoint-anterior",
+          "type": "tipo-da-serializacao",
+          "checkpoint": "<binário>",
+          "metadata": {}
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "thread_id": 1,
+            "checkpoint_ns": 1,
+            "checkpoint_id": -1
+          },
+          "options": {
+            "unique": true
+          }
+        }
+      ]
+    },
+    "checkpoint_writes": {
+      "descricao": "Gravações intermediárias do LangGraph; gerenciada pela biblioteca",
+      "documentos_exemplo": {
+        "exemplo": {
+          "thread_id": "user_1_conv_001",
+          "checkpoint_ns": "",
+          "checkpoint_id": "id-do-checkpoint",
+          "task_id": "id-da-tarefa",
+          "task_path": "",
+          "idx": 0,
+          "channel": "messages",
+          "type": "tipo-da-serializacao",
+          "value": "<binário>"
+        }
+      },
+      "indexes": [
+        {
+          "keys": {
+            "thread_id": 1,
+            "checkpoint_ns": 1,
+            "checkpoint_id": -1,
+            "task_id": 1,
+            "idx": 1
+          },
+          "options": {
+            "unique": true
+          }
+        }
+      ]
+    }
+  }
+}

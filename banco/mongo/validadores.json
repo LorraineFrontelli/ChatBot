@@ -1,0 +1,611 @@
+{
+  "conversations": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "_id",
+        "user_id",
+        "channel",
+        "status",
+        "started_at",
+        "last_interaction_at"
+      ],
+      "properties": {
+        "_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "channel": {
+          "enum": [
+            "web",
+            "whatsapp",
+            "mcp"
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "closed"
+          ]
+        },
+        "started_at": {
+          "bsonType": "date"
+        },
+        "last_interaction_at": {
+          "bsonType": "date"
+        },
+        "closed_at": {
+          "bsonType": "date"
+        },
+        "closed_reason": {
+          "enum": [
+            "explicit",
+            "inactivity"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "enum": [
+                "active"
+              ]
+            }
+          }
+        },
+        {
+          "required": [
+            "closed_at",
+            "closed_reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "closed"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "messages": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "_id",
+        "conversation_id",
+        "user_id",
+        "role",
+        "message_type",
+        "content",
+        "timestamp",
+        "metadata"
+      ],
+      "properties": {
+        "_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "conversation_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "role": {
+          "enum": [
+            "user",
+            "assistant"
+          ]
+        },
+        "message_type": {
+          "enum": [
+            "user_to_chatbot",
+            "chatbot_to_user",
+            "reminder"
+          ]
+        },
+        "content": {
+          "bsonType": "string"
+        },
+        "timestamp": {
+          "bsonType": "date"
+        },
+        "external_message_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "metadata": {
+          "bsonType": "object",
+          "required": [
+            "content_anonymized"
+          ],
+          "properties": {
+            "turn_id": {
+              "bsonType": "string",
+              "minLength": 1
+            },
+            "content_anonymized": {
+              "bsonType": "bool"
+            },
+            "specialists_used": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string"
+              }
+            },
+            "workflow_steps": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string"
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "role": {
+              "enum": [
+                "user"
+              ]
+            },
+            "message_type": {
+              "enum": [
+                "user_to_chatbot"
+              ]
+            },
+            "metadata": {
+              "required": [
+                "turn_id"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "role": {
+              "enum": [
+                "assistant"
+              ]
+            },
+            "message_type": {
+              "enum": [
+                "chatbot_to_user"
+              ]
+            },
+            "metadata": {
+              "required": [
+                "turn_id"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "role": {
+              "enum": [
+                "assistant"
+              ]
+            },
+            "message_type": {
+              "enum": [
+                "reminder"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "llm_observability": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "turn_id",
+        "conversation_id",
+        "user_id",
+        "step_order",
+        "step_type",
+        "latency_ms",
+        "status",
+        "timestamp"
+      ],
+      "properties": {
+        "_id": {
+          "bsonType": "objectId"
+        },
+        "turn_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "conversation_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "step_order": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 0
+        },
+        "step_type": {
+          "enum": [
+            "llm_call",
+            "tool_call",
+            "embedding",
+            "turn"
+          ]
+        },
+        "node": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "model": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "tool_name": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "route": {
+          "bsonType": "string"
+        },
+        "judge_decision": {
+          "bsonType": "string"
+        },
+        "tokens_in": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 0
+        },
+        "tokens_out": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 0
+        },
+        "tokens_total": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 0
+        },
+        "cost_usd": {
+          "bsonType": [
+            "int",
+            "long",
+            "double",
+            "decimal"
+          ],
+          "minimum": 0
+        },
+        "latency_ms": {
+          "bsonType": [
+            "int",
+            "long",
+            "double",
+            "decimal"
+          ],
+          "minimum": 0
+        },
+        "fallback": {
+          "bsonType": "bool"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "error",
+            "blocked"
+          ]
+        },
+        "error": {
+          "bsonType": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "bsonType": "string",
+              "minLength": 1
+            },
+            "code": {
+              "bsonType": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "timestamp": {
+          "bsonType": "date"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "conversation_summaries": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "conversation_id",
+        "user_id",
+        "summary",
+        "messages_from",
+        "messages_to",
+        "closed_at",
+        "closed_reason"
+      ],
+      "properties": {
+        "conversation_id": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "summary": {
+          "bsonType": "string"
+        },
+        "messages_from": {
+          "bsonType": "date"
+        },
+        "messages_to": {
+          "bsonType": "date"
+        },
+        "closed_at": {
+          "bsonType": "date"
+        },
+        "closed_reason": {
+          "enum": [
+            "explicit",
+            "inactivity"
+          ]
+        }
+      }
+    }
+  },
+  "profiles": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "user_id",
+        "renda_mensal",
+        "gasto_fixo_mensal",
+        "horizonte_meses",
+        "perfil_investidor",
+        "updated_at"
+      ],
+      "properties": {
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "renda_mensal": {
+          "bsonType": [
+            "int",
+            "long",
+            "double",
+            "decimal"
+          ],
+          "minimum": 0,
+          "exclusiveMinimum": true
+        },
+        "gasto_fixo_mensal": {
+          "bsonType": [
+            "int",
+            "long",
+            "double",
+            "decimal"
+          ],
+          "minimum": 0
+        },
+        "horizonte_meses": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 1,
+          "maximum": 120
+        },
+        "perfil_investidor": {
+          "enum": [
+            "conservador",
+            "moderado",
+            "arrojado"
+          ]
+        },
+        "updated_at": {
+          "bsonType": "date"
+        }
+      }
+    }
+  },
+  "memories": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": [
+        "user_id",
+        "type",
+        "subject",
+        "status",
+        "ultima_info",
+        "resumo",
+        "message_ids",
+        "version",
+        "origin",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "user_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "type": {
+          "enum": [
+            "fact",
+            "preference",
+            "event"
+          ]
+        },
+        "subject": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "active",
+            "open",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "ultima_info": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "resumo": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "message_ids": {
+          "bsonType": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "bsonType": "string"
+          }
+        },
+        "version": {
+          "bsonType": [
+            "int",
+            "long"
+          ],
+          "minimum": 1
+        },
+        "origin": {
+          "bsonType": "object",
+          "required": [
+            "message_id",
+            "operation_index"
+          ],
+          "properties": {
+            "message_id": {
+              "bsonType": "string"
+            },
+            "operation_index": {
+              "bsonType": [
+                "int",
+                "long"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "key": {
+          "bsonType": "string",
+          "minLength": 1
+        },
+        "entities": {
+          "bsonType": "array",
+          "items": {
+            "bsonType": "object",
+            "required": [
+              "contact_id"
+            ],
+            "properties": {
+              "contact_id": {
+                "bsonType": [
+                  "int",
+                  "long"
+                ]
+              }
+            }
+          }
+        },
+        "account_id": {
+          "bsonType": [
+            "int",
+            "long"
+          ]
+        },
+        "expected_until": {
+          "bsonType": "date"
+        },
+        "created_at": {
+          "bsonType": "date"
+        },
+        "updated_at": {
+          "bsonType": "date"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "event"
+              ]
+            },
+            "status": {
+              "enum": [
+                "open",
+                "completed",
+                "cancelled"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "enum": [
+                "fact",
+                "preference"
+              ]
+            },
+            "status": {
+              "enum": [
+                "active"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
