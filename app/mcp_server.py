@@ -182,7 +182,7 @@ def query_events(
 @mcp.tool(
     name="add_event",
     title="Registrar evento",
-    description="Registra um evento na tabela events (somente banco, não grava no Google Calendar).",
+    description="Registra um evento na tabela events.",
     annotations=ESCRITA,
 )
 def add_event(

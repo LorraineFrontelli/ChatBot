@@ -24,5 +24,3 @@ python-jose[cryptography]==3.5.0
 email-validator==2.3.0
 
 mcp[cli]
-google-auth-oauthlib
-httpx
