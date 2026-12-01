@@ -94,7 +94,7 @@ MONGODB_URI=mongodb+srv://usuario:senha@cluster.mongodb.net/?retryWrites=true&w=
 ### 3. Criar o banco de dados
 
 ```bash
-psql -U seu_usuario -d nome_do_banco -f sql/ScriptBancoDeDados.sql
+psql -U seu_usuario -d nome_do_banco -f banco/sql/ScriptBancoDeDados.sql
 ```
 
 ### 4. Executar
