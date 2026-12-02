@@ -5,3 +5,12 @@
 .vscode/
 gcp-oauth.keys.json
 google-calendar.token.json
+
+node_modules/
+.env.*
+!.env.example
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

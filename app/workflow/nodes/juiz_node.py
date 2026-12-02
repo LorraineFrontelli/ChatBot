@@ -15,9 +15,9 @@ from app.infra.database.unidade_de_trabalho import finalizar_turno
 
 logger = logging.getLogger(__name__)
 
-JEV_URL = "https://api.typesafe.ai/v1/systemone"
-JEV_MODELO = "jev-latest"
-LIMIAR = 0.70
+JEV_URL = settings.JUDGE_URL
+JEV_MODELO = settings.JUDGE_MODEL
+LIMIAR = settings.JUDGE_THRESHOLD
 FRASE_SEGURA = "Não tenho evidência para afirmar isso."
 FRASE_ESCRITA_DESFEITA = (
     "Não consegui confirmar essa operação, então nada foi registrado. "
@@ -85,7 +85,7 @@ def _ultima_pergunta(state: dict) -> str:
 def consultar_jev(pergunta: str, resposta: str, evidencia: str) -> dict:
     """Uma chamada ao JEV. É um run próprio no LangSmith: entrada (pergunta,
     resposta, evidência) e saída (choice, probabilities, noul, decisão)."""
-    if not settings.TYPESAFE_API_KEY:
+    if not settings.TYPESAFE_API_KEY.get_secret_value():
         return {"decisao": "sem_chave"}
     corpo = json.dumps({
         "model": JEV_MODELO,
@@ -118,13 +118,13 @@ def consultar_jev(pergunta: str, resposta: str, evidencia: str) -> dict:
         JEV_URL,
         data=corpo,
         headers={
-            "Authorization": f"Bearer {settings.TYPESAFE_API_KEY}",
+            "Authorization": f"Bearer {settings.TYPESAFE_API_KEY.get_secret_value()}",
             "Content-Type": "application/json",
         },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(pedido, timeout=30) as resp:
+        with urllib.request.urlopen(pedido, timeout=settings.JUDGE_TIMEOUT_SECONDS) as resp:
             dados = json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         return {"decisao": f"erro http {exc.code}"}

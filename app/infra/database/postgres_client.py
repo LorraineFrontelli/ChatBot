@@ -13,7 +13,10 @@ def _get_pool() -> pool.ThreadedConnectionPool:
     global _pool
     if _pool is None:
         _pool = pool.ThreadedConnectionPool(
-            minconn=1, maxconn=10, dsn=settings.DATABASE_URL
+            minconn=1,
+            maxconn=settings.POSTGRES_POOL_MAX,
+            dsn=settings.DATABASE_URL.get_secret_value(),
+            connect_timeout=settings.POSTGRES_CONNECT_TIMEOUT_SECONDS,
         )
     return _pool
 

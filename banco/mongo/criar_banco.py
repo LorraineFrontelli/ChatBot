@@ -80,7 +80,10 @@ def main():
     validadores = carregar("validadores.json")
     try:
         with MongoClient(uri, serverSelectionTimeoutMS=15000) as cliente:
-            db = cliente[ambiente.get("MONGODB_DB") or "assessor"]
+            nome_banco = ambiente.get("MONGODB_DB")
+            if not nome_banco:
+                raise SystemExit("MONGODB_DB não encontrada no .env.")
+            db = cliente[nome_banco]
             db.command("ping")
             print(f"Conectado. Banco: {db.name}")
             verificar_vazio(db)
