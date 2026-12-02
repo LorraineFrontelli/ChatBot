@@ -1,12 +1,18 @@
 // ============================================================
 // Configuração
 // ============================================================
-const API_BASE = "http://localhost:8000";
+const API_BASE = "";
 const REGISTER_ENDPOINT = `${API_BASE}/register`;
 const TOKEN_STORAGE_KEY = "assistente_access_token";
 
-if (localStorage.getItem(TOKEN_STORAGE_KEY)) {
-  window.location.href = "index.html";
+const tokenSalvo = localStorage.getItem(TOKEN_STORAGE_KEY);
+if (tokenSalvo) {
+  fetch("/me", { headers: { Authorization: `Bearer ${tokenSalvo}` } })
+    .then((r) => {
+      if (r.ok) window.location.replace("index.html");
+      else localStorage.removeItem(TOKEN_STORAGE_KEY);
+    })
+    .catch(() => {});
 }
 
 // ============================================================
@@ -52,20 +58,32 @@ form.addEventListener("submit", async (evento) => {
 
     if (!resposta.ok) {
       const detalhe = await resposta.json().catch(() => null);
-      const mensagem = Array.isArray(detalhe?.detail)
-        ? detalhe.detail.map((d) => d.msg).join(" ")
-        : detalhe?.detail || "Não foi possível concluir o cadastro.";
+      const mensagem = mensagemDeErro(resposta.status, detalhe, "concluir o cadastro");
       throw new Error(mensagem);
     }
 
-    setHint("Conta criada! Redirecionando para o login…", false, true);
-    setTimeout(() => {
-      window.location.href = "login.html";
-    }, 1200);
+    const respostaLogin = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: inputEmail.value.trim(), senha: inputSenha.value }),
+    });
+
+    if (!respostaLogin.ok) {
+      setHint("Conta criada! Faça login para entrar…", false, true);
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1200);
+      return;
+    }
+
+    const dados = await respostaLogin.json();
+    localStorage.setItem(TOKEN_STORAGE_KEY, dados.access_token);
+    setHint("Conta criada! Entrando…", false, true);
+    window.location.replace("index.html");
   } catch (erro) {
     setHint(
       erro.message.includes("Failed to fetch")
-        ? `Não foi possível falar com a API em ${API_BASE}.`
+        ? "Não foi possível falar com o servidor. Ele está rodando?"
         : erro.message,
       true
     );

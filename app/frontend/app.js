@@ -2,7 +2,7 @@
 // Configuração
 // ============================================================
 // Ajuste para a URL onde o FastAPI está rodando.
-const API_BASE = "http://localhost:8000";
+const API_BASE = "";
 const CHAT_ENDPOINT = `${API_BASE}/chat`;
 const SESSION_END_ENDPOINT = `${API_BASE}/session/end`;
 const TOKEN_STORAGE_KEY = "assistente_access_token";

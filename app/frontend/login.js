@@ -1,13 +1,19 @@
 // ============================================================
 // Configuração
 // ============================================================
-const API_BASE = "http://localhost:8000";
+const API_BASE = "";
 const LOGIN_ENDPOINT = `${API_BASE}/login`;
 const TOKEN_STORAGE_KEY = "assistente_access_token";
 
 // Já logado? Não faz sentido ficar na tela de login.
-if (localStorage.getItem(TOKEN_STORAGE_KEY)) {
-  window.location.href = "index.html";
+const tokenSalvo = localStorage.getItem(TOKEN_STORAGE_KEY);
+if (tokenSalvo) {
+  fetch("/me", { headers: { Authorization: `Bearer ${tokenSalvo}` } })
+    .then((r) => {
+      if (r.ok) window.location.replace("index.html");
+      else localStorage.removeItem(TOKEN_STORAGE_KEY);
+    })
+    .catch(() => {});
 }
 
 // ============================================================
@@ -44,7 +50,7 @@ form.addEventListener("submit", async (evento) => {
 
     if (!resposta.ok) {
       const detalhe = await resposta.json().catch(() => null);
-      throw new Error(detalhe?.detail || "E-mail ou senha inválidos.");
+      throw new Error(mensagemDeErro(resposta.status, detalhe, "entrar"));
     }
 
     const dados = await resposta.json();
@@ -53,7 +59,7 @@ form.addEventListener("submit", async (evento) => {
   } catch (erro) {
     setHint(
       erro.message.includes("Failed to fetch")
-        ? `Não foi possível falar com a API em ${API_BASE}.`
+        ? "Não foi possível falar com o servidor. Ele está rodando?"
         : erro.message,
       true
     );
