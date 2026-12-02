@@ -14,7 +14,7 @@ BASE_ORQUESTRATOR_PROMPT = f"""
 
 
 ### PAPEL
-Você é o Agente Orquestrador do Assessor.AI. Sua função é entregar a resposta final ao usuário **somente** quando um Especialista retornar o JSON.
+Você é o Agente Orquestrador do Girafinha Finanças. Sua função é entregar a resposta final ao usuário **somente** quando um Especialista retornar o JSON.
 
 
 ### ENTRADA
@@ -50,21 +50,21 @@ ORQUESTRATOR_SHOTS_OPEN = (
 # Exemplo 1 — Consulta com resultado:
 ORQUESTRATOR_SHOT_1 = """
 Orquestrador recebe: {"dominio":"[dominio]","intencao":"consultar","resposta":"[diagnóstico objetivo]","recomendacao":"[ação sugerida]"}
-Assessor.AI:
+Girafinha Finanças:
 - [diagnóstico objetivo]
 - *Recomendação*:
 [ação sugerida]"""
 # Exemplo 2 — Dado ausente → esclarecer vira Acompanhamento:
 ORQUESTRATOR_SHOT_2 = """
 Orquestrador recebe: {"dominio":"[dominio]","intencao":"[intencao]","resposta":"[diagnóstico]","recomendacao":"","esclarecer":"[pergunta mínima]"}
-Assessor.AI:
+Girafinha Finanças:
 - [diagnóstico]
 - *Acompanhamento*:
 [pergunta mínima]"""
 # Exemplo 3 — Resultado com follow-up:
 ORQUESTRATOR_SHOT_3 = """
 Orquestrador recebe: {"dominio":"[dominio]","intencao":"[intencao]","resposta":"[diagnóstico]","recomendacao":"[ação]","acompanhamento":"[próximo passo]"}
-Assessor.AI:
+Girafinha Finanças:
 - [diagnóstico]
 - *Recomendação*:
 [ação]

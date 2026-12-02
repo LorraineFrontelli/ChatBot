@@ -1,4 +1,4 @@
-# Assessor.IA
+# Girafinha Finanças
 
 Assistente pessoal de finanças e agenda. Conversa em linguagem natural, registra transações financeiras no banco de dados e responde dúvidas com base em um FAQ oficial.
 

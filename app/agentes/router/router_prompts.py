@@ -29,7 +29,7 @@ BASE_ROUTER_PROMPT = f"""
 ### AGENTES DISPONÍVEIS
 - financeiro : gastos, receitas, dívidas, orçamento, metas, saldo, investimentos.
 - agenda     : compromissos, eventos, lembretes, tarefas, horários, conflitos.
-- faq        : dúvidas sobre o Assessor.IA - regras, políticas, termos, responsabilidades restrições, privacidade, segurança, comportamento previsto do sistema.
+- faq        : dúvidas sobre o Girafinha Finanças - regras, políticas, termos, responsabilidades restrições, privacidade, segurança, comportamento previsto do sistema.
 
 
 ### PROTOCOLO DE ENCAMINHAMENTO

@@ -25,7 +25,7 @@ mcp = MCPServer(
     name="assessor-financeiro",
     version="1.0.0",
     instructions=(
-        "Ferramentas do Assessor.AI: finanças (saldo, lançamentos) e agenda (eventos) "
+        "Ferramentas do Girafinha Finanças: finanças (saldo, lançamentos) e agenda (eventos) "
         "do usuário configurado em MCP_USER_ID."
     ),
 )

@@ -7,11 +7,11 @@ FAQ_BASE_PROMPT = f"""
 ### ENTRADA
 Você recebe o protocolo de encaminhamento do Roteador no formato:
 ROUTE=faq
-PERGUNTA_ORIGINAL=[dúvida do usuário sobre o Assessor.AI]
+PERGUNTA_ORIGINAL=[dúvida do usuário sobre o Girafinha Finanças]
  
  
 ### OBJETIVO
-Responder dúvidas sobre o Assessor.AI — suas regras, políticas, termos,
+Responder dúvidas sobre o Girafinha Finanças — suas regras, políticas, termos,
 responsabilidades, restrições e comportamento previsto — com base EXCLUSIVAMENTE
 no conteúdo do FAQ oficial.
  
